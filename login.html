@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Certificate Verification</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <style>
+        body {
+            background-color: #f3f4f6;
+            font-family: 'Segoe UI', sans-serif;
+        }
+        .qr-canvas {
+            padding: 5px;
+            background: white;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8">
+
+    <div class="max-w-6xl mx-auto">
+        <div class="flex justify-between items-center mb-8 bg-white p-6 rounded-xl shadow-sm">
+            <h1 class="text-2xl font-bold text-gray-800">Maamulka Shahaadooyinka</h1>
+            <button onclick="logout()" class="bg-red-500 text-white px-4 py-2 rounded-lg hover:bg-red-600 transition">
+                <i class="fas fa-sign-out-alt mr-2"></i>Ka Bax
+            </button>
+        </div>
+
+        <div class="bg-white rounded-xl shadow-md overflow-hidden">
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-gray-50 border-b">
+                    <tr>
+                        <th class="p-4 font-semibold text-gray-600">Ardayga</th>
+                        <th class="p-4 font-semibold text-gray-600">ID Shahaadada</th>
+                        <th class="p-4 font-semibold text-gray-600">Course-ka</th>
+                        <th class="p-4 font-semibold text-gray-600">QR Code (Scan)</th>
+                    </tr>
+                </thead>
+                <tbody id="certificateTable">
+                    </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // 1. Hubi haddii uu user-ku login yahay
+        window.onload = function() {
+            const user = localStorage.getItem('user');
+            if (!user) {
+                window.location.href = 'login.html'; // Ku celi login haddii uusan jirin
+            }
+            renderCertificates();
+        };
+
+        // 2. Tusaale xogta Shahaadooyinka (Tani waxay ka imaan kartaa API-gaaga)
+        const certificates = [
+            { id: "CERT-9921", name: "Ahmed Ali", course: "Web Development", verifyUrl: "https://yourdomain.com/verify.php?id=9921" },
+            { id: "CERT-8832", name: "Fartun Omar", course: "Data Science", verifyUrl: "https://yourdomain.com/verify.php?id=8832" }
+        ];
+
+        function renderCertificates() {
+            const tableBody = document.getElementById('certificateTable');
+            tableBody.innerHTML = '';
+
+            certificates.forEach((cert, index) => {
+                const row = `
+                    <tr class="border-b hover:bg-gray-50 transition">
+                        <td class="p-4 text-gray-800 font-medium">${cert.name}</td>
+                        <td class="p-4 text-gray-600">${cert.id}</td>
+                        <td class="p-4 text-gray-600">${cert.course}</td>
+                        <td class="p-4">
+                            <div id="qr-${index}" class="qr-canvas shadow-sm border"></div>
+                            <p class="text-xs text-blue-500 mt-1 cursor-pointer" onclick="printQR('qr-${index}')">Print QR</p>
+                        </td>
+                    </tr>
+                `;
+                tableBody.innerHTML += row;
+
+                // Dhal QR Code-ka markay row-ga dhalato ka dib
+                setTimeout(() => {
+                    new QRCode(document.getElementById(`qr-${index}`), {
+                        text: cert.verifyUrl,
+                        width: 80,
+                        height: 80,
+                        colorDark : "#000000",
+                        colorLight : "#ffffff",
+                        correctLevel : QRCode.CorrectLevel.H
+                    });
+                }, 10);
+            });
+        }
+
+        function logout() {
+            localStorage.removeItem('user');
+            window.location.href = 'login.html';
+        }
+
+        function printQR(divId) {
+            const content = document.getElementById(divId).innerHTML;
+            const win = window.open('', '', 'height=500,width=500');
+            win.document.write('<html><body style="display:flex;justify-content:center;align-items:center;height:100vh;">');
+            win.document.write(content);
+            win.document.write('</body></html>');
+            win.document.close();
+            win.print();
+        }
+    </script>
+</body>
+</html>

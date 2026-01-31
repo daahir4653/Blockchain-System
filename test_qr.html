@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QR Code Test</title>
+</head>
+<body>
+    <h2>QR Code Test</h2>
+    <button onclick="testQR()">Test QR Code</button>
+    <div id="result"></div>
+    
+    <script>
+        async function testQR() {
+            try {
+                const formData = new FormData();
+                const timestamp = Date.now();
+                formData.append('student_name', 'Test User ' + timestamp);
+                formData.append('student_id', 'ID' + timestamp);
+                formData.append('degree', 'Test Degree ' + timestamp);
+                formData.append('graduation_date', '2025-01-01');
+                
+                const response = await fetch('api/create_certificate.php', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await response.json();
+                document.getElementById('result').innerHTML = `
+                    <p>Full Response: <pre>${JSON.stringify(result, null, 2)}</pre></p>
+                    <p>QR Path: ${result.qr_code_path}</p>
+                    <img src="${result.qr_code_path}" onerror="this.nextSibling.innerHTML='ERROR: ' + this.src">
+                    <p></p>
+                `;
+            } catch (error) {
+                document.getElementById('result').innerHTML = `Error: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

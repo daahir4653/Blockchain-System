@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal - Simple Version</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #10b981 0%, #667eea 100%);
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: #333; margin-bottom: 30px; }
+        .welcome { text-align: center; font-size: 24px; color: #666; margin-bottom: 20px; }
+        .student-info { text-align: center; color: #666; margin-bottom: 30px; }
+        .search-box { width: 100%; padding: 15px; border: 1px solid #ddd; border-radius: 5px; margin-bottom: 20px; }
+        .cert-card { background: #f9f9fa; padding: 20px; margin: 15px 0; border-radius: 8px; border: 1px solid #e9ecef; }
+        .cert-title { font-size: 18px; font-weight: bold; color: #333; margin-bottom: 15px; }
+        .cert-info { font-size: 14px; color: #666; line-height: 1.5; }
+        .qr-code { width: 100px; height: 100px; border: 2px solid #667eea; border-radius: 5px; margin-top: 10px; }
+        .verify-btn { background: #667eea; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; }
+        .back-btn { background: #6b7280; color: white; padding: 10px 20px; border: none; border-radius: 5px; cursor: pointer; margin-top: 20px; text-decoration: none; }
+        .btn-container { text-align: center; margin-top: 20px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="welcome">
+            <h2>🎓 Student Portal</h2>
+        </div>
+        
+        <div class="student-info">
+            <strong>Student Demo</strong><br>
+            <small>🎓 Your Certificate Dashboard</small>
+        </div>
+        
+        <div class="search-box">
+            <input type="text" placeholder="Search certificates..." onkeyup="searchCertificates()">
+        </div>
+        
+        <div id="certificatesList">
+            <div class="cert-card">
+                <div class="cert-title">Faduma Ali</div>
+                <div class="cert-info">
+                    <strong>Student ID:</strong> 001<br>
+                    <strong>Degree:</strong> Bachelor of Computer Science<br>
+                    <strong>Graduation:</strong> June 1, 2025
+                </div>
+                <img src="/qrcodes/001_1769784343.png" alt="QR Code" class="qr-code">
+                <button class="verify-btn" onclick="verifyCertificate()">📱 Verify Certificate</button>
+            </div>
+            
+            <div class="cert-card">
+                <div class="cert-title">Ahmed Hassan</div>
+                <div class="cert-info">
+                    <strong>Student ID:</strong> 002<br>
+                    <strong>Degree:</strong> Master of Computer Science<br>
+                    <strong>Graduation:</strong> June 1, 2025
+                </div>
+                <img src="/qrcodes/002_1769785461.png" alt="QR Code" class="qr-code">
+                <button class="verify-btn" onclick="verifyCertificate()">📱 Verify Certificate</button>
+            </div>
+        </div>
+        
+        <div class="btn-container">
+            <button class="back-btn" onclick="window.location.href='welcome.php'">
+                ← Back to Welcome
+            </button>
+        </div>
+    </div>
+
+    <script>
+        function searchCertificates() {
+            const search = document.querySelector('input').value.toLowerCase();
+            const cards = document.querySelectorAll('.cert-card');
+            
+            cards.forEach(card => {
+                const title = card.querySelector('.cert-title').textContent.toLowerCase();
+                if (!title.includes(search) && search !== '') {
+                    card.style.display = 'none';
+                } else {
+                    card.style.display = 'block';
+                }
+            });
+        }
+        
+        function verifyCertificate(hash = 'demo123456789') {
+            window.open('verify.html?hash=' + hash, '_blank');
+        }
+    </script>
+</body>
+</html>

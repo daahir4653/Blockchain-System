@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All QR Codes - Scan Here</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            background: #f5f5f5;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .qr-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+        .qr-card {
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            box-shadow: 0 2px 4px rgba(0,0,0,0,0.1);
+        }
+        .qr-card h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .qr-card img {
+            width: 200px;
+            height: 200px;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+        .qr-info {
+            font-size: 14px;
+            color: #666;
+            margin: 10px 0;
+        }
+        .title {
+            text-align: center;
+            color: #333;
+            margin-bottom: 30px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 class="title">🎓 All Certificate QR Codes - Scan with Mobile</h1>
+        
+        <div class="qr-grid" id="qrGrid">
+            <!-- QR codes will be loaded here -->
+        </div>
+    </div>
+
+    <script>
+        // Load QR codes from existing certificates
+        async function loadQRCodes() {
+            try {
+                const response = await fetch('api/get_certificates.php');
+                const certificates = await response.json();
+                
+                const qrGrid = document.getElementById('qrGrid');
+                qrGrid.innerHTML = '';
+                
+                certificates.forEach(cert => {
+                    const qrPath = cert.qr_code_path;
+                    const filename = qrPath.replace('/qrcodes/', '').replace('.png', '');
+                    
+                    const card = document.createElement('div');
+                    card.className = 'qr-card';
+                    card.innerHTML = `
+                        <h3>${filename}</h3>
+                        <img src="${qrPath}" alt="QR Code" onclick="window.open('${qrPath}', '_blank')">
+                        <div class="qr-info">
+                            <p><strong>Scan this QR code with your mobile device</strong></p>
+                            <p>Student: ${cert.student_name}</p>
+                            <p>Degree: ${cert.degree}</p>
+                            <p><a href="${qrPath}" target="_blank">Open QR Code</a></p>
+                        </div>
+                    `;
+                    qrGrid.appendChild(card);
+                });
+            } catch (error) {
+                console.error('Error loading QR codes:', error);
+            }
+        }
+        
+        // Load page
+        loadQRCodes();
+    </script>
+</body>
+</html>

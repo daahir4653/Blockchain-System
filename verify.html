@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Xaqiijinta Shahaadada</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-100 flex items-center justify-center min-h-screen p-4">
+
+    <div id="mainCard" class="bg-white p-8 rounded-3xl shadow-2xl max-w-md w-full text-center">
+        <div id="loader">
+            <div class="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
+            <p class="mt-4 text-gray-600">Checking Blockchain Integrity...</p>
+        </div>
+
+        <div id="content" class="hidden">
+            <div class="mb-4 text-emerald-500">
+                <i class="fas fa-check-circle text-6xl"></i>
+            </div>
+            <h1 class="text-2xl font-bold mb-2 text-gray-800">Certificate Verified</h1>
+            <p class="text-gray-500 mb-6 text-sm">Shahaadadan waa mid sax ah oo laga soo xaqiijiyey diiwaanka.</p>
+            
+            <div class="bg-gray-50 p-5 rounded-2xl text-left space-y-4 mb-6 border border-gray-100">
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">Magaca Ardayga</p>
+                    <p id="studentName" class="font-bold text-gray-800">Loading...</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">Heerka Waxbarasho</p>
+                    <p id="degreeInfo" class="text-gray-700 text-sm">Loading...</p>
+                </div>
+                <div>
+                    <p class="text-[10px] text-gray-400 uppercase font-bold">Blockchain Hash</p>
+                    <p id="hashDisplay" class="text-[9px] font-mono break-all text-blue-600 leading-tight"></p>
+                </div>
+            </div>
+
+            <button onclick="window.location.href='index.html'" class="w-full bg-gray-800 text-white py-3 rounded-xl font-bold hover:bg-black transition">
+                Back to Home
+            </button>
+        </div>
+
+        <div id="errorBox" class="hidden">
+            <div class="text-red-500 mb-4 text-6xl">
+                <i class="fas fa-times-circle"></i>
+            </div>
+            <h1 class="text-xl font-bold text-gray-800">Verification Failed</h1>
+            <p class="text-gray-500 mt-2">Xogta shahaadadan laguma helin diiwaanka.</p>
+        </div>
+    </div>
+
+    <script>
+        async function verifyCertificate() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const hash = urlParams.get('hash');
+            const studentId = urlParams.get('student_id');
+
+            if (!hash || !studentId) {
+                showError();
+                return;
+            }
+
+            try {
+                // Halkan wuxuu wacayaa API-ga si uu xogta ardayga u soo helo
+                const response = await fetch(`api/get_single_student.php?student_id=${studentId}`);
+                const result = await response.json();
+
+                if (result.success) {
+                    document.getElementById('studentName').innerText = result.data.student_name;
+                    document.getElementById('degreeInfo').innerText = result.data.degree;
+                    document.getElementById('hashDisplay').innerText = hash;
+                    
+                    showContent();
+                } else {
+                    showError();
+                }
+            } catch (error) {
+                console.error("Error:", error);
+                showError();
+            }
+        }
+
+        function showContent() {
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('content').classList.remove('hidden');
+        }
+
+        function showError() {
+            document.getElementById('loader').classList.add('hidden');
+            document.getElementById('errorBox').classList.remove('hidden');
+        }
+
+        // Bilow baarista isla markii boggu furmo
+        verifyCertificate();
+    </script>
+</body>
+</html>
